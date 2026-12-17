@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VACACIONES Equipo lindo e indispensable IC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Questrial como respaldo web cercano a Century Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vino: {
+              DEFAULT: '#6B0000',
+              dark: '#5C0000',
+              deeper: '#420000',
+              medium: '#8B1E24',
+              soft: '#F7ECEC',
+              pale: '#FDF7F7',
+              border: '#E5CECE',
+              badge: '#F2E0E0'
+            }
+          },
+          fontFamily: {
+            sans: ['"Century Gothic"', 'CenturyGothic', 'AppleGothic', '"Questrial"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after, html, body, button, input, select, textarea {
+      font-family: 'Century Gothic', CenturyGothic, AppleGothic, 'Questrial', sans-serif !important;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #2B0A0A;
+    }
+
+    /* Scrollbars sutiles dentro de celdas de día si hay muchas personas */
+    .day-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .day-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .day-scroll::-webkit-scrollbar-thumb {
+      background: #D8BABA;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-[#2B0A0A]">
+
+  <!-- ENCABEZADO PRINCIPAL (BLANCO Y VINO TINTO) -->
+  <header class="bg-white border-b-4 border-vino sticky top-0 z-30">
+    <div class="max-w-[1720px] mx-auto px-4 sm:px-6 py-2 flex flex-col md:flex-row items-center justify-between gap-2">
+      <!-- Título limpio sin logos -->
+      <div class="text-center md:text-left">
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-vino leading-tight">
+          VACACIONES Equipo lindo e indispensable IC
+        </h1>
+        <p class="text-[11px] text-vino-medium font-medium">
+          Diciembre 2026 y Enero 2027 • Calendario de Vacaciones y Teletrabajo
+        </p>
+      </div>
+
+      <!-- Estado de sesión activa y acciones -->
+      <div class="flex flex-wrap items-center justify-center md:justify-end gap-2">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-vino-pale border border-vino-border text-xs">
+          <span class="w-2.5 h-2.5 rounded-full bg-gray-400" id="sessionDot"></span>
+          <span id="sessionText" class="font-semibold text-vino-dark">Modo solo lectura</span>
+        </div>
+
+        <button
+          id="btnSaveChanges"
+          class="hidden px-3.5 py-1.5 rounded-xl bg-vino hover:bg-vino-dark text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm"
+        >
+          <span>💾</span> Guardar
+        </button>
+
+        <button
+          id="btnLogout"
+          class="hidden px-3 py-1.5 rounded-xl border border-vino-border text-vino-dark hover:bg-vino-soft text-xs font-semibold transition"
+        >
+          Cerrar sesión
+        </button>
+
+        <button
+          id="btnOpenAddMember"
+          class="px-3.5 py-1.5 rounded-xl bg-vino hover:bg-vino-dark text-white text-xs font-semibold transition flex items-center gap-1.5"
+        >
+          <span>＋</span> Agregar integrante
+        </button>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-vino-border text-[11px] font-medium text-vino-dark">
+          <span class="w-2 h-2 rounded-full bg-amber-500" id="syncDot"></span>
+          <span id="syncText">Conectando...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA COMPACTA DE CONVENCIONES DE AUSENCIA + LEYENDA DE INTEGRANTES -->
+  <section class="bg-vino-pale border-b border-vino-border">
+    <div class="max-w-[1720px] mx-auto px-4 sm:px-6 py-2 space-y-1.5">
+      <!-- Fila 1: Convenciones de ausencia (selector de pincel activo) -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-vino mr-1">Convenciones:</span>
+
+          <button
+            type="button"
+            data-tool="VB"
+            class="tool-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-transparent text-xs font-semibold transition bg-white hover:border-vino"
+            title="Vacaciones Bitákora"
+          >
+            <span class="px-1.5 py-0.5 rounded bg-vino text-white text-[10px] font-extrabold">VB</span>
+            <span class="text-vino-dark">Vacaciones Bitákora</span>
+          </button>
+
+          <button
+            type="button"
+            data-tool="VP"
+            class="tool-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-transparent text-xs font-semibold transition bg-white hover:border-vino"
+            title="Vacaciones ganadas por premios"
+          >
+            <span class="px-1.5 py-0.5 rounded bg-vino-medium text-white text-[10px] font-extrabold">VP</span>
+            <span class="text-vino-dark">Vacaciones ganadas por premios</span>
+          </button>
+
+          <button
+            type="button"
+            data-tool="TB"
+            class="tool-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-transparent text-xs font-semibold transition bg-white hover:border-vino"
+            title="Teletrabajo Bitákora"
+          >
+            <span class="px-1.5 py-0.5 rounded bg-vino-soft text-vino-dark border border-vino-medium text-[10px] font-extrabold">TB</span>
+            <span class="text-vino-dark">Teletrabajo Bitákora</span>
+          </button>
+
+          <button
+            type="button"
+            data-tool="TL"
+            class="tool-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-transparent text-xs font-semibold transition bg-white hover:border-vino"
+            title="Teletrabajo por ser lindos"
+          >
+            <span class="px-1.5 py-0.5 rounded bg-vino-badge text-vino border border-vino text-[10px] font-extrabold">TL</span>
+            <span class="text-vino-dark">Teletrabajo por ser lindos</span>
+          </button>
+
+          <button
+            type="button"
+            data-tool="CLEAR"
+            class="tool-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-transparent text-xs font-semibold transition bg-white hover:border-vino"
+            title="Quitar marca de ese día"
+          >
+            <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-300 text-[10px] font-extrabold">✕</span>
+            <span class="text-gray-700">Borrar</span>
+          </button>
+        </div>
+
+        <!-- Referencia de fines de semana y festivos -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-vino-dark">
+          <span class="inline-flex items-center gap-1">
+            <span class="w-3 h-3 rounded bg-gray-100 border border-gray-300 inline-block"></span> Fin de semana
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span> Festivo Colombia
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-3 h-3 rounded bg-amber-50 border border-dashed border-amber-500 inline-block"></span> Día dado por IC
+          </span>
+        </div>
+      </div>
+
+      <!-- Fila 2: Leyenda de integrantes del equipo (cada uno con su color único + botón para autenticarse con PIN) -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-vino-border/70">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-vino mr-1">Equipo (clic en tu nombre para editar):</span>
+        <div id="membersLegend" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISOR ÚNICO: DICIEMBRE 2026 Y ENERO 2027 LADO A LADO -->
+  <main class="flex-1 max-w-[1720px] w-full mx-auto px-3 sm:px-6 py-2.5 space-y-2.5">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <!-- Calendario Diciembre 2026 -->
+      <section class="bg-white rounded-2xl border-2 border-vino-border shadow-sm p-2.5">
+        <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-vino-border">
+          <h2 class="text-sm sm:text-base font-extrabold text-vino">Diciembre 2026</h2>
+          <span class="text-[10px] font-semibold text-vino-medium">★ 8 Inmaculada Concepción • 25 Navidad • 24 y 31 Día dado por IC</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-vino-dark mb-1">
+          <div class="py-0.5 bg-vino-pale rounded">Lun</div>
+          <div class="py-0.5 bg-vino-pale rounded">Mar</div>
+          <div class="py-0.5 bg-vino-pale rounded">Mié</div>
+          <div class="py-0.5 bg-vino-pale rounded">Jue</div>
+          <div class="py-0.5 bg-vino-pale rounded">Vie</div>
+          <div class="py-0.5 bg-gray-100 rounded text-gray-600">Sáb</div>
+          <div class="py-0.5 bg-gray-100 rounded text-gray-600">Dom</div>
+        </div>
+        <div id="gridDec2026" class="grid grid-cols-7 gap-1"></div>
+      </section>
+
+      <!-- Calendario Enero 2027 -->
+      <section class="bg-white rounded-2xl border-2 border-vino-border shadow-sm p-2.5">
+        <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-vino-border">
+          <h2 class="text-sm sm:text-base font-extrabold text-vino">Enero 2027</h2>
+          <span class="text-[10px] font-semibold text-vino-medium">★ 1 Año Nuevo • 11 Reyes Magos</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-vino-dark mb-1">
+          <div class="py-0.5 bg-vino-pale rounded">Lun</div>
+          <div class="py-0.5 bg-vino-pale rounded">Mar</div>
+          <div class="py-0.5 bg-vino-pale rounded">Mié</div>
+          <div class="py-0.5 bg-vino-pale rounded">Jue</div>
+          <div class="py-0.5 bg-vino-pale rounded">Vie</div>
+          <div class="py-0.5 bg-gray-100 rounded text-gray-600">Sáb</div>
+          <div class="py-0.5 bg-gray-100 rounded text-gray-600">Dom</div>
+        </div>
+        <div id="gridJan2027" class="grid grid-cols-7 gap-1"></div>
+      </section>
+    </div>
+
+    <!-- Resumen compacto de totales (ambos meses) -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <div class="bg-vino-pale rounded-xl border border-vino-border px-3 py-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-vino-medium">Integrantes</span>
+        <span class="text-lg font-extrabold text-vino" id="statMembers">0</span>
+      </div>
+      <div class="bg-vino-pale rounded-xl border border-vino-border px-3 py-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-vino-medium">VB • Vac. Bitákora</span>
+        <span class="text-lg font-extrabold text-vino-dark" id="statVB">0</span>
+      </div>
+      <div class="bg-vino-pale rounded-xl border border-vino-border px-3 py-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-vino-medium">VP • Vac. premios</span>
+        <span class="text-lg font-extrabold text-vino-medium" id="statVP">0</span>
+      </div>
+      <div class="bg-vino-pale rounded-xl border border-vino-border px-3 py-2 flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-vino-medium">TB • Tele. Bitákora</span>
+        <span class="text-lg font-extrabold text-vino-dark" id="statTB">0</span>
+      </div>
+      <div class="bg-vino-pale rounded-xl border border-vino-border px-3 py-2 flex items-center justify-between col-span-2 sm:col-span-1">
+        <span class="text-[11px] font-semibold text-vino-medium">TL • Tele. ser lindos</span>
+        <span class="text-lg font-extrabold text-vino" id="statTL">0</span>
+      </div>
+    </section>
+
+    <!-- Resumen por integrante con su color único -->
+    <section id="memberSummarySection" class="bg-white rounded-2xl border border-vino-border px-3 py-2.5">
+      <h3 class="text-[11px] font-bold uppercase tracking-wider text-vino mb-2">Resumen por integrante</h3>
+      <div id="memberSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: AGREGAR INTEGRANTE -->
+  <div id="modalAddMember" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-vino-border overflow-hidden">
+      <div class="bg-vino text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-bold">Agregar integrante al equipo</h3>
+        <button id="closeAddMember" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="formAddMember" class="p-5 space-y-4">
+        <div>
+          <label for="inputMemberName" class="block text-sm font-semibold text-vino-dark mb-1">Nombre completo</label>
+          <input
+            type="text"
+            id="inputMemberName"
+            required
+            placeholder="Ej: Laura Gómez"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-vino-border focus:outline-none focus:ring-2 focus:ring-vino text-sm"
+          />
+        </div>
+        <div>
+          <label for="inputMemberPin" class="block text-sm font-semibold text-vino-dark mb-1">Crea tu PIN personal</label>
+          <input
+            type="password"
+            id="inputMemberPin"
+            required
+            minlength="4"
+            placeholder="Mínimo 4 caracteres o números"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-vino-border focus:outline-none focus:ring-2 focus:ring-vino text-sm"
+          />
+          <p class="text-[11px] text-vino-medium mt-1">
+            Se te asignará automáticamente un color único. Solo tú podrás cambiar tus días ingresando este PIN.
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="cancelAddMember"
+            class="px-4 py-2 rounded-xl border border-vino-border text-vino-dark hover:bg-vino-pale text-sm font-semibold"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-vino hover:bg-vino-dark text-white text-sm font-semibold"
+          >
+            Guardar e ingresar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DESBLOQUEAR EDICIÓN CON PIN -->
+  <div id="modalLoginPin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-vino-border overflow-hidden">
+      <div class="bg-vino text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-bold">Desbloquear edición</h3>
+        <button id="closeLoginPin" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="formLoginPin" class="p-5 space-y-4">
+        <p class="text-sm text-vino-dark">
+          Ingresa el PIN personal de <strong id="loginTargetName" class="text-vino"></strong> para editar sus días:
+        </p>
+        <input
+          type="password"
+          id="inputLoginPin"
+          required
+          placeholder="PIN personal"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-vino-border focus:outline-none focus:ring-2 focus:ring-vino text-sm"
+        />
+        <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          PIN incorrecto. Intenta nuevamente.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            id="cancelLoginPin"
+            class="px-4 py-2 rounded-xl border border-vino-border text-vino-dark hover:bg-vino-pale text-sm font-semibold"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-vino hover:bg-vino-dark text-white text-sm font-semibold"
+          >
+            Desbloquear
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIONES TOAST -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- SCRIPT PRINCIPAL CON FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Paleta de colores únicos y contrastantes por integrante (sin repetir vino tinto)
+    const MEMBER_COLORS = [
+      { bg: "#1D4ED8", text: "#FFFFFF", border: "#1E3A8A" }, // Azul real
+      { bg: "#047857", text: "#FFFFFF", border: "#065F46" }, // Verde esmeralda
+      { bg: "#B45309", text: "#FFFFFF", border: "#78350F" }, // Ámbar / naranja
+      { bg: "#7E22CE", text: "#FFFFFF", border: "#581C87" }, // Morado
+      { bg: "#0F766E", text: "#FFFFFF", border: "#115E59" }, // Verde azulado (teal)
+      { bg: "#BE123C", text: "#FFFFFF", border: "#881337" }, // Carmesí / rosa intenso
+      { bg: "#4338CA", text: "#FFFFFF", border: "#312E81" }, // Índigo
+      { bg: "#0E7490", text: "#FFFFFF", border: "#155E75" }, // Cian oscuro
+      { bg: "#4D7C0F", text: "#FFFFFF", border: "#365314" }, // Oliva / lima
+      { bg: "#BE185D", text: "#FFFFFF", border: "#831843" }, // Magenta
+      { bg: "#334155", text: "#FFFFFF", border: "#1E293B" }, // Gris azulado (slate)
+      { bg: "#9A3412", text: "#FFFFFF", border: "#7C2D12" }  // Café cálido
+    ];
+
+    // Las 4 categorías exactas
+    const CATEGORY_LABELS = {
+      VB: "Vacaciones Bitákora",
+      VP: "Vacaciones ganadas por premios",
+      TB: "Teletrabajo Bitákora",
+      TL: "Teletrabajo por ser lindos"
+    };
+
+    // Meses y festivos de Colombia
+    const MONTHS = [
+      {
+        key: "2026-12",
+        name: "Diciembre 2026",
+        year: 2026,
+        monthIndex: 11,
+        days: 31,
+        gridId: "gridDec2026",
+        holidays: {
+          8: "Inmaculada Concepción",
+          25: "Navidad"
+        },
+        icDays: {
+          24: "Día dado por IC",
+          31: "Día dado por IC"
+        }
+      },
+      {
+        key: "2027-01",
+        name: "Enero 2027",
+        year: 2027,
+        monthIndex: 0,
+        days: 31,
+        gridId: "gridJan2027",
+        holidays: {
+          1: "Año Nuevo",
+          11: "Día de los Reyes Magos"
+        },
+        icDays: {}
+      }
+    ];
+
+    // Estado de la app
+    let members = [];
+    let activeTool = "VB"; // 'VB' | 'VP' | 'TB' | 'TL' | 'CLEAR'
+    let activeUserId = null;
+    let pendingLoginMember = null;
+    let hasUnsavedChanges = false;
+    let isSaving = false;
+
+    // Firebase
+    let db = null;
+    let auth = null;
+    let membersCollectionRef = null;
+    let firebaseReady = false;
+
+    // Referencias explícitas del DOM para evitar errores de variable indefinida
+    const sessionDot = document.getElementById("sessionDot");
+    const sessionText = document.getElementById("sessionText");
+    const btnLogout = document.getElementById("btnLogout");
+    const syncDot = document.getElementById("syncDot");
+    const syncText = document.getElementById("syncText");
+    const membersLegend = document.getElementById("membersLegend");
+
+    // Asigna un color único determinístico basado en la posición del integrante en la lista
+    function getMemberColor(member, index) {
+      if (typeof member?.colorIndex === "number" && MEMBER_COLORS[member.colorIndex]) {
+        return MEMBER_COLORS[member.colorIndex];
+      }
+      return MEMBER_COLORS[index % MEMBER_COLORS.length];
+    }
+
+    function getShortName(name) {
+      const parts = String(name || "").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 10);
+      return `${parts[0]} ${parts[1][0]}.`;
+    }
+
+    async function hashPin(pin) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode("GND_" + pin.trim());
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-vino text-white border-vino-dark",
+        success: "bg-[#1B6B4A] text-white border-[#124A33]",
+        error: "bg-red-800 text-white border-red-950"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold transition-opacity duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getDateKey(monthKey, day) {
+      return `${monthKey}-${String(day).padStart(2, "0")}`;
+    }
+
+    function getDayInfo(monthObj, day) {
+      const date = new Date(monthObj.year, monthObj.monthIndex, day);
+      const dow = date.getDay();
+      return {
+        isWeekend: dow === 0 || dow === 6,
+        holidayName: monthObj.holidays[day] || null,
+        icDayName: (monthObj.icDays && monthObj.icDays[day]) || null
+      };
+    }
+
+    async function initFirebase() {
+      try {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "vacaciones-equipo-gnd";
+        const hasConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+
+        if (!hasConfig) {
+          syncDot.className = "w-2 h-2 rounded-full bg-amber-500";
+          syncText.textContent = "Modo local";
+          renderAll();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) return;
+
+        membersCollectionRef = collection(db, "artifacts", appId, "public", "data", "gnd_members");
+        firebaseReady = true;
+
+        syncDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        syncText.textContent = "En vivo";
+
+        onSnapshot(
+          membersCollectionRef,
+          (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              loaded.push({
+                id: docSnap.id,
+                name: data.name || "Sin nombre",
+                pinHash: data.pinHash || "",
+                colorIndex: typeof data.colorIndex === "number" ? data.colorIndex : null,
+                days: data.days || {},
+                createdAt: data.createdAt || 0
+              });
+            });
+            loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            if (hasUnsavedChanges && activeUserId) {
+              const localDraft = members.find((m) => m.id === activeUserId);
+              members = loaded.map((remoteMember) =>
+                remoteMember.id === activeUserId && localDraft
+                  ? { ...remoteMember, days: localDraft.days || {} }
+                  : remoteMember
+              );
+            } else {
+              members = loaded;
+            }
+
+            updateSessionUI();
+            renderAll();
+          },
+          (error) => {
+            console.error("Error Firestore onSnapshot:", error);
+            syncDot.className = "w-2 h-2 rounded-full bg-red-500";
+            syncText.textContent = "Error";
+          }
+        );
+      } catch (err) {
+        console.error("Error inicializando Firebase:", err);
+        syncDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        syncText.textContent = "Modo local";
+        renderAll();
+      }
+    }
+
+    async function saveMember(member, showFeedback = false) {
+      if (isSaving) return false;
+      isSaving = true;
+      updateSessionUI();
+
+      try {
+        // Actualizar inmediatamente la lista local para reflejar el cambio al instante
+        const idx = members.findIndex((m) => m.id === member.id);
+        if (idx >= 0) members[idx] = { ...member };
+        else members.push({ ...member });
+
+        if (firebaseReady && membersCollectionRef && auth?.currentUser) {
+          await setDoc(doc(membersCollectionRef, member.id), {
+            name: member.name,
+            pinHash: member.pinHash,
+            colorIndex: member.colorIndex,
+            days: member.days || {},
+            createdAt: member.createdAt || Date.now(),
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+
+        if (member.id === activeUserId) {
+          hasUnsavedChanges = false;
+        }
+        if (showFeedback) {
+          showToast(
+            firebaseReady
+              ? `Cambios guardados y visibles para todo el equipo (${member.name}).`
+              : `Guardado en esta pantalla (${member.name}).`,
+            "success"
+          );
+        }
+        return true;
+      } catch (err) {
+        console.error("Error guardando:", err);
+        showToast("No se pudo guardar el cambio. Verifica tu conexión.", "error");
+        return false;
+      } finally {
+        isSaving = false;
+        updateSessionUI();
+        renderAll();
+      }
+    }
+
+    async function saveActiveMemberChanges() {
+      if (!activeUserId) return;
+      const member = members.find((m) => m.id === activeUserId);
+      if (!member) return;
+      await saveMember(member, true);
+    }
+
+    function updateToolButtons() {
+      document.querySelectorAll(".tool-btn").forEach((btn) => {
+        const tool = btn.getAttribute("data-tool");
+        if (tool === activeTool) {
+          btn.classList.add("border-vino", "ring-2", "ring-vino/25", "shadow-sm");
+          btn.classList.remove("border-transparent");
+        } else {
+          btn.classList.remove("border-vino", "ring-2", "ring-vino/25", "shadow-sm");
+          btn.classList.add("border-transparent");
+        }
+      });
+    }
+
+    function updateSessionUI() {
+      const btnSaveChanges = document.getElementById("btnSaveChanges");
+      const activeMember = members.find((m) => m.id === activeUserId);
+      if (activeMember) {
+        sessionDot.className = hasUnsavedChanges
+          ? "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"
+          : "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        sessionText.textContent = hasUnsavedChanges
+          ? `Editando: ${activeMember.name} • Sin guardar`
+          : `Editando como: ${activeMember.name}`;
+        btnLogout.classList.remove("hidden");
+        btnSaveChanges.classList.remove("hidden");
+        btnSaveChanges.disabled = isSaving;
+        btnSaveChanges.innerHTML = isSaving
+          ? `<span>⏳</span> Guardando...`
+          : hasUnsavedChanges
+          ? `<span>💾</span> Guardar*`
+          : `<span>💾</span> Guardar`;
+        if (hasUnsavedChanges) {
+          btnSaveChanges.classList.add("ring-2", "ring-amber-300", "animate-pulse");
+        } else {
+          btnSaveChanges.classList.remove("ring-2", "ring-amber-300", "animate-pulse");
+        }
+      } else {
+        sessionDot.className = "w-2.5 h-2.5 rounded-full bg-gray-400";
+        sessionText.textContent = "Modo solo lectura";
+        btnLogout.classList.add("hidden");
+        btnSaveChanges.classList.add("hidden");
+        btnSaveChanges.classList.remove("ring-2", "ring-amber-300", "animate-pulse");
+      }
+    }
+
+    async function handleDayClick(monthKey, day) {
+      if (!activeUserId) {
+        showToast("Haz clic en tu nombre en la barra del equipo (o agrega tu perfil) para editar.", "info");
+        return;
+      }
+
+      const member = members.find((m) => m.id === activeUserId);
+      if (!member) return;
+
+      const dateKey = getDateKey(monthKey, day);
+      const updatedDays = { ...(member.days || {}) };
+
+      if (activeTool === "CLEAR") {
+        delete updatedDays[dateKey];
+      } else if (updatedDays[dateKey] === activeTool) {
+        delete updatedDays[dateKey];
+      } else {
+        updatedDays[dateKey] = activeTool;
+      }
+
+      const updatedMember = { ...member, days: updatedDays };
+      const idx = members.findIndex((m) => m.id === activeUserId);
+      if (idx >= 0) members[idx] = updatedMember;
+      hasUnsavedChanges = true;
+      updateSessionUI();
+      renderAll();
+    }
+
+    function renderLegend() {
+      if (members.length === 0) {
+        membersLegend.innerHTML = `<span class="text-xs text-vino-medium italic">Aún no hay integrantes. Usa "＋ Agregar integrante" para crear tu perfil.</span>`;
+        return;
+      }
+
+      membersLegend.innerHTML = members
+        .map((m, idx) => {
+          const color = getMemberColor(m, idx);
+          const isMe = activeUserId === m.id;
+          return `
+            <button
+              type="button"
+              data-legend-id="${m.id}"
+              class="member-legend-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition border ${
+                isMe ? "ring-2 ring-offset-1 ring-vino shadow-sm" : "hover:opacity-90"
+              }"
+              style="background-color: ${color.bg}; color: ${color.text}; border-color: ${color.border};"
+              title="${isMe ? 'Sesión activa' : 'Haz clic para ingresar tu PIN y editar'}"
+            >
+              <span>${escapeHtml(m.name)}</span>
+              <span class="text-[10px] opacity-90">${isMe ? "🔓" : "🔒"}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      membersLegend.querySelectorAll(".member-legend-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-legend-id");
+          const target = members.find((m) => m.id === id);
+          if (!target) return;
+          if (activeUserId === target.id) {
+            showToast(`Ya estás editando como ${target.name}.`, "info");
+          } else {
+            openLoginModal(target);
+          }
+        });
+      });
+    }
+
+    function renderMonth(monthObj) {
+      const container = document.getElementById(monthObj.gridId);
+      const firstDate = new Date(monthObj.year, monthObj.monthIndex, 1);
+      const startOffset = (firstDate.getDay() + 6) % 7; // Lunes = 0
+
+      let html = "";
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="min-h-[60px] sm:min-h-[68px] rounded-lg bg-gray-50/70 border border-dashed border-gray-200"></div>`;
+      }
+
+      for (let d = 1; d <= monthObj.days; d++) {
+        const info = getDayInfo(monthObj, d);
+        const dateKey = getDateKey(monthObj.key, d);
+
+        let bgClasses = "bg-white border-vino-border";
+        if (info.holidayName) bgClasses = "bg-sky-100/85 border-sky-400";
+        else if (info.icDayName) bgClasses = "bg-amber-50/90 border-dashed border-amber-500";
+        else if (info.isWeekend) bgClasses = "bg-gray-100/90 border-gray-200";
+
+        const chips = [];
+        members.forEach((m, idx) => {
+          const rawCode = (m.days && m.days[dateKey]) || "";
+          // Compatibilidad si existía algún registro previo como TP
+          const code = rawCode === "TP" ? "TL" : rawCode;
+          if (code && CATEGORY_LABELS[code]) {
+            const color = getMemberColor(m, idx);
+            const shortName = getShortName(m.name);
+            chips.push(`
+              <div
+                class="px-1 py-0.5 rounded text-[9px] leading-none font-bold truncate border"
+                style="background-color: ${color.bg}; color: ${color.text}; border-color: ${color.border};"
+                title="${escapeHtml(m.name)} • ${CATEGORY_LABELS[code]} (${code})"
+              >
+                ${escapeHtml(shortName)} · ${code}
+              </div>
+            `);
+          }
+        });
+
+        html += `
+          <button
+            type="button"
+            data-month="${monthObj.key}"
+            data-day="${d}"
+            class="day-cell text-left min-h-[60px] sm:min-h-[68px] rounded-lg border p-1 flex flex-col gap-0.5 transition ${bgClasses} ${
+              activeUserId ? "cursor-pointer hover:border-vino hover:shadow-sm" : "cursor-default"
+            }"
+            title="${d} ${monthObj.name}${info.holidayName ? ' • Festivo: ' + info.holidayName : ''}${info.icDayName ? ' • ' + info.icDayName : ''}"
+          >
+            <div class="w-full flex items-center justify-between gap-1">
+              <span class="text-[10.5px] font-extrabold leading-none ${info.holidayName ? "text-sky-900" : info.icDayName ? "text-amber-800" : "text-vino-dark"}">${d}</span>
+              ${info.holidayName ? `<span class="text-[9px] leading-none font-bold text-sky-700" title="${escapeHtml(info.holidayName)}">★</span>` : ""}
+            </div>
+            ${info.icDayName ? `<span class="inline-block px-1 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[8.5px] leading-none font-extrabold truncate">${escapeHtml(info.icDayName)}</span>` : ""}
+            <div class="w-full flex flex-col gap-0.5 overflow-y-auto max-h-[46px] day-scroll">
+              ${chips.join("")}
+            </div>
+          </button>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll(".day-cell").forEach((cell) => {
+        cell.addEventListener("click", () => {
+          const monthKey = cell.getAttribute("data-month");
+          const day = Number(cell.getAttribute("data-day"));
+          handleDayClick(monthKey, day);
+        });
+      });
+    }
+
+    function renderStats() {
+      let vb = 0, vp = 0, tb = 0, tl = 0;
+      const memberSummaryGrid = document.getElementById("memberSummaryGrid");
+      const summaryCards = [];
+
+      members.forEach((m, idx) => {
+        let mVb = 0, mVp = 0, mTb = 0, mTl = 0;
+        const daysObj = m.days || {};
+        Object.values(daysObj).forEach((rawCode) => {
+          const code = rawCode === "TP" ? "TL" : rawCode;
+          if (code === "VB") { vb++; mVb++; }
+          if (code === "VP") { vp++; mVp++; }
+          if (code === "TB") { tb++; mTb++; }
+          if (code === "TL") { tl++; mTl++; }
+        });
+
+        const color = getMemberColor(m, idx);
+        summaryCards.push(`
+          <div class="rounded-xl border px-2.5 py-2 bg-white flex flex-col gap-1" style="border-color: ${color.border}; border-left-width: 4px;">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color.bg};"></span>
+              <span class="text-xs font-bold text-vino-dark truncate" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 text-[10px] font-semibold">
+              <span class="px-1.5 py-0.5 rounded bg-vino-pale text-vino-dark">VB: ${mVb}</span>
+              <span class="px-1.5 py-0.5 rounded bg-vino-pale text-vino-medium">VP: ${mVp}</span>
+              <span class="px-1.5 py-0.5 rounded bg-vino-pale text-vino-dark">TB: ${mTb}</span>
+              <span class="px-1.5 py-0.5 rounded bg-vino-pale text-vino">TL: ${mTl}</span>
+            </div>
+          </div>
+        `);
+      });
+
+      document.getElementById("statMembers").textContent = members.length;
+      document.getElementById("statVB").textContent = vb;
+      document.getElementById("statVP").textContent = vp;
+      document.getElementById("statTB").textContent = tb;
+      document.getElementById("statTL").textContent = tl;
+
+      if (memberSummaryGrid) {
+        memberSummaryGrid.innerHTML = summaryCards.length
+          ? summaryCards.join("")
+          : `<p class="text-xs text-vino-medium italic col-span-full">Aún no hay integrantes registrados.</p>`;
+      }
+    }
+
+    function renderAll() {
+      renderLegend();
+      MONTHS.forEach(renderMonth);
+      renderStats();
+    }
+
+    // Modales
+    const modalAddMember = document.getElementById("modalAddMember");
+    const modalLoginPin = document.getElementById("modalLoginPin");
+    const loginErrorMsg = document.getElementById("loginErrorMsg");
+
+    function openAddMemberModal() {
+      modalAddMember.classList.remove("hidden");
+      modalAddMember.classList.add("flex");
+      document.getElementById("inputMemberName").focus();
+    }
+
+    function closeAddMemberModal() {
+      modalAddMember.classList.add("hidden");
+      modalAddMember.classList.remove("flex");
+      document.getElementById("formAddMember").reset();
+    }
+
+    function openLoginModal(member) {
+      pendingLoginMember = member;
+      document.getElementById("loginTargetName").textContent = member.name;
+      loginErrorMsg.classList.add("hidden");
+      modalLoginPin.classList.remove("hidden");
+      modalLoginPin.classList.add("flex");
+      document.getElementById("inputLoginPin").value = "";
+      document.getElementById("inputLoginPin").focus();
+    }
+
+    function closeLoginModal() {
+      modalLoginPin.classList.add("hidden");
+      modalLoginPin.classList.remove("flex");
+      pendingLoginMember = null;
+      document.getElementById("formLoginPin").reset();
+      loginErrorMsg.classList.add("hidden");
+    }
+
+    document.getElementById("btnOpenAddMember").addEventListener("click", openAddMemberModal);
+    document.getElementById("closeAddMember").addEventListener("click", closeAddMemberModal);
+    document.getElementById("cancelAddMember").addEventListener("click", closeAddMemberModal);
+    document.getElementById("btnSaveChanges").addEventListener("click", saveActiveMemberChanges);
+
+    document.getElementById("closeLoginPin").addEventListener("click", closeLoginModal);
+    document.getElementById("cancelLoginPin").addEventListener("click", closeLoginModal);
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      if (hasUnsavedChanges && activeUserId) {
+        const member = members.find((m) => m.id === activeUserId);
+        if (member) {
+          await saveMember(member, true);
+        }
+      }
+      activeUserId = null;
+      hasUnsavedChanges = false;
+      updateSessionUI();
+      renderAll();
+      showToast("Sesión cerrada.", "info");
+    });
+
+    document.getElementById("formAddMember").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("inputMemberName").value.trim();
+      const pin = document.getElementById("inputMemberPin").value.trim();
+      if (!name || pin.length < 4) return;
+
+      const pinHash = await hashPin(pin);
+      const id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      const colorIndex = members.length % MEMBER_COLORS.length;
+      const newMember = { id, name, pinHash, colorIndex, days: {}, createdAt: Date.now() };
+
+      activeUserId = id;
+      hasUnsavedChanges = false;
+      await saveMember(newMember, false);
+      updateSessionUI();
+      closeAddMemberModal();
+      showToast(`¡Bienvenido/a ${name}! Ya puedes marcar tus días y pulsar Guardar.`, "success");
+    });
+
+    document.getElementById("formLoginPin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingLoginMember) return;
+      const enteredPin = document.getElementById("inputLoginPin").value.trim();
+      const enteredHash = await hashPin(enteredPin);
+
+      if (!pendingLoginMember.pinHash || enteredHash === pendingLoginMember.pinHash) {
+        activeUserId = pendingLoginMember.id;
+        hasUnsavedChanges = false;
+        updateSessionUI();
+        renderAll();
+        showToast(`Editando como ${pendingLoginMember.name}.`, "success");
+        closeLoginModal();
+      } else {
+        loginErrorMsg.classList.remove("hidden");
+      }
+    });
+
+    document.querySelectorAll(".tool-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTool = btn.getAttribute("data-tool");
+        updateToolButtons();
+      });
+    });
+
+    // Inicio
+    updateToolButtons();
+    updateSessionUI();
+    initFirebase();
+  </script>
+</body>
+</html>
